@@ -1,0 +1,166 @@
+<resources>
+    <string name="app_name">Skeddy Main</string>
+    <string name="screen_login_title">Iniciar sesión</string>
+    <string name="screen_register_title">Registrarse</string>
+    <string name="screen_forgot_password_title">Olvidé mi contraseña</string>
+    <string name="screen_reset_password_title">Restablecer contraseña</string>
+    <string name="screen_dashboard_title">Panel principal</string>
+    <string name="screen_events_title">Eventos</string>
+    <string name="screen_filters_title">Filtros</string>
+    <string name="screen_settings_title">Configuración</string>
+
+    <!-- Login Screen -->
+    <string name="login_title">Bienvenido a Skeddy</string>
+    <string name="login_email_hint">Correo electrónico</string>
+    <string name="login_password_hint">Contraseña</string>
+    <string name="login_button">Iniciar Sesión</string>
+    <string name="forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="register_link">¿No tienes cuenta? Regístrate</string>
+
+    <!-- Forgot Password Screen -->
+    <string name="reset_email_hint">Ingrese su correo electrónico</string>
+    <string name="send_code">Enviar código</string>
+    <string name="back_to_login">Volver a iniciar sesión</string>
+
+    <!-- Reset Code Screen -->
+    <string name="screen_reset_code_title">Ingrese el código</string>
+    <string name="reset_code_sent_to">Enviamos un código de 6 dígitos a %s</string>
+    <string name="reset_code_hint">Código de 6 dígitos</string>
+    <string name="reset_code_expires_in">El código expira en %d:%02d</string>
+    <string name="resend_code">Reenviar código</string>
+    <string name="error_invalid_reset_code">Código inválido o expirado. Solicite uno nuevo.</string>
+
+    <!-- Reset Password Screen -->
+    <string name="new_password_hint">Nueva Contraseña</string>
+    <string name="reset_password_button">Restablecer Contraseña</string>
+    <string name="reset_password_success">Contraseña restablecida exitosamente. Por favor inicie sesión.</string>
+
+    <!-- Verify Email Screen -->
+    <string name="screen_verify_email_title">Verificar correo</string>
+    <string name="verify_code_sent_to">Enviamos un código de verificación a %s</string>
+    <string name="verify_code_hint">Código de 6 dígitos</string>
+    <string name="skip_for_now">Omitir por ahora</string>
+    <string name="error_invalid_verification_code">Código inválido o expirado. Inténtelo de nuevo.</string>
+    <string name="error_already_verified">Correo electrónico ya verificado.</string>
+
+    <!-- Register Screen -->
+    <string name="register_button">Crear Cuenta</string>
+    <string name="login_link">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="confirm_password_hint">Confirmar Contraseña</string>
+
+    <!-- Validation Errors -->
+    <string name="error_invalid_email">Ingrese una dirección de correo electrónico válida</string>
+    <string name="error_password_too_short">La contraseña debe tener al menos 8 caracteres</string>
+    <string name="error_passwords_mismatch">Las contraseñas no coinciden</string>
+    <string name="error_invalid_credentials">Correo electrónico o contraseña inválidos</string>
+    <string name="error_email_already_exists">Este correo electrónico ya está registrado</string>
+    <string name="error_network">Error de red. Verifique su conexión.</string>
+    <string name="error_server">Error del servidor. Inténtelo de nuevo.</string>
+    <string name="error_unknown">Algo salió mal. Inténtelo de nuevo.</string>
+    <string name="error_pairing_code_expired">Código de emparejamiento expirado. Inténtelo de nuevo.</string>
+
+    <!-- Email Not Verified Dialog -->
+    <string name="email_not_verified_title">Email no verificado</string>
+    <string name="email_not_verified_message">Por favor verifica tu correo electrónico antes de comenzar a buscar.</string>
+
+    <!-- Verification Banner -->
+    <string name="verify_email_banner_title">Verifica tu correo</string>
+    <string name="verify_email_banner_subtitle">Por favor verifica tu correo electrónico para comenzar a buscar.</string>
+    <string name="verify_now">Verificar ahora</string>
+
+    <!-- Dashboard -->
+    <string name="device_not_paired">Sin dispositivo de búsqueda</string>
+    <string name="device_online">Dispositivo de búsqueda en línea</string>
+    <string name="device_offline">Dispositivo de búsqueda desconectado</string>
+    <string name="device_update_required">Actualización de Search App requerida</string>
+    <string name="device_update_required_detail">Actualice Search App para continuar buscando</string>
+    <string name="last_ping">Último ping: %s</string>
+    <string name="pair_device">Emparejar Dispositivo</string>
+
+    <!-- Search Control -->
+    <string name="search_start">Iniciar Búsqueda</string>
+    <string name="search_stop">Detener Búsqueda</string>
+    <string name="search_status_searching">Buscando</string>
+    <string name="search_status_active_offline">Búsqueda activa pero dispositivo desconectado</string>
+    <string name="search_status_stopped">Búsqueda detenida</string>
+    <string name="search_starting">Iniciando búsqueda\u2026</string>
+    <string name="search_stopping">Deteniendo búsqueda\u2026</string>
+
+    <!-- Last Ride Card -->
+    <string name="event_accepted">Aceptado</string>
+    <string name="last_ride_time_ago">hace %s</string>
+    <string name="last_ride_payout_format">$%s</string>
+    <string name="last_ride_duration_distance">%1$s · %2$s</string>
+
+    <!-- Events Screen -->
+    <string name="no_events">Aún no se han encontrado viajes</string>
+    <string name="retry">Reintentar</string>
+
+    <!-- Pairing Dialog -->
+    <string name="pairing_code_title">Ingrese este código en su dispositivo de búsqueda</string>
+    <string name="pairing_expires">El código expira en %s</string>
+    <string name="pairing_waiting">Esperando dispositivo de búsqueda…</string>
+    <string name="cancel">Cancelar</string>
+    <string name="try_again">Reintentar</string>
+
+    <!-- Filters Screen -->
+    <string name="filter_min_price">Pago Mínimo por Viaje</string>
+    <string name="filter_start_time">Hora de Inicio</string>
+    <string name="filter_working_time">Tiempo de Trabajo: %d h</string>
+    <string name="filter_working_days">Días de Trabajo</string>
+    <string name="filter_save">Guardar</string>
+    <string name="filters_saved">Filtros guardados. Los cambios se aplican en el próximo ciclo.</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_rides">Notificaciones de Viajes</string>
+    <string name="notif_channel_alerts">Alertas</string>
+    <string name="notif_ride_accepted_title">Viaje Aceptado: $%s</string>
+    <string name="notif_ride_accepted_body">%1$s · %2$s</string>
+    <string name="notif_offline_title">Dispositivo Desconectado</string>
+    <string name="notif_offline_body">Sin ping del dispositivo de búsqueda por 30 minutos</string>
+    <string name="notif_permission_rationale_title">¿Habilitar Notificaciones?</string>
+    <string name="notif_permission_rationale_message">Skeddy utiliza notificaciones para alertarte sobre viajes aceptados y cuando tu dispositivo de búsqueda se desconecta. Sin notificaciones, podrías perder actualizaciones importantes.</string>
+    <string name="notif_permission_rationale_confirm">Habilitar</string>
+    <string name="notif_permission_rationale_dismiss">Ahora No</string>
+    <string name="notif_permission_denied_message">Notificaciones desactivadas. Habilítelas en Configuración para recibir alertas de viajes.</string>
+    <string name="notif_permission_settings">Abrir Configuración</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_account">Cuenta</string>
+    <string name="settings_device">Dispositivo</string>
+    <string name="settings_preferences">Preferencias</string>
+    <string name="settings_account_actions">Acciones de Cuenta</string>
+    <string name="settings_email_label">Correo Electrónico</string>
+    <string name="phone_number_label">Número de Teléfono</string>
+    <string name="phone_number_hint">+1 (234) 567-8900</string>
+    <string name="phone_number_description">Agregue su número de teléfono para transferir créditos del sistema anterior.</string>
+    <string name="phone_number_saved">Número de teléfono guardado</string>
+    <string name="phone_number_removed">Número de teléfono eliminado</string>
+    <string name="phone_number_already_exists">Este número de teléfono ya está registrado</string>
+    <string name="phone_number_invalid">Formato de número de teléfono inválido</string>
+    <string name="change_password">Cambiar Contraseña</string>
+    <string name="current_password_hint">Contraseña Actual</string>
+    <string name="new_password_hint_settings">Nueva Contraseña</string>
+    <string name="change_password_button">Cambiar Contraseña</string>
+    <string name="change_password_success">Contraseña cambiada exitosamente</string>
+    <string name="error_invalid_current_password">La contraseña actual es incorrecta</string>
+    <string name="unpair_device">Desemparejar Dispositivo</string>
+    <string name="unpair_confirm">¿Está seguro de que desea desemparejar su dispositivo de búsqueda?</string>
+    <string name="unpair_success">Dispositivo desemparejado exitosamente</string>
+    <string name="pairing_success">¡Dispositivo emparejado exitosamente!</string>
+    <string name="search_device_label">Dispositivo de Búsqueda</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_notifications">Notificaciones</string>
+    <string name="settings_select_language">Seleccionar Idioma</string>
+    <string name="settings_channel_enabled">Habilitado</string>
+    <string name="settings_channel_disabled">Deshabilitado</string>
+    <string name="settings_logout">Cerrar Sesión</string>
+    <string name="delete_account">Eliminar Cuenta</string>
+    <string name="delete_account_confirm">Ingrese su contraseña para eliminar permanentemente su cuenta. Esta acción no se puede deshacer.</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_dashboard">Panel</string>
+    <string name="nav_events">Eventos</string>
+    <string name="nav_filters">Filtros</string>
+    <string name="nav_settings">Configuración</string>
+</resources>

@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Parse version from tag
+        id: version
+        run: |
+          TAG="${GITHUB_REF#refs/tags/v}"
+          VERSION_CODE=$(git tag -l 'v*' | wc -l | tr -d ' ')
+          echo "version_name=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "tag=v$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Decode release keystore
+        run: echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 --decode > $GITHUB_WORKSPACE/release.jks
+
+      - name: Decode google-services.json
+        run: echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 --decode > app/google-services.json
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run unit tests
+        run: ./gradlew testReleaseUnitTest --no-daemon
+
+      - name: Build signed release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease --no-daemon \
+            -PversionName=${{ steps.version.outputs.version_name }} \
+            -PversionCode=${{ steps.version.outputs.version_code }}
+
+      - name: Upload APK to DigitalOcean Spaces
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_ACCESS_KEY }}
+        run: |
+          APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
+          if [ -z "$APK_PATH" ]; then
+            echo "ERROR: No APK found in app/build/outputs/apk/release/"
+            exit 1
+          fi
+          VERSION="${{ steps.version.outputs.version_name }}"
+          ENDPOINT="https://sfo3.digitaloceanspaces.com"
+          BUCKET="skeddy-main-releases"
+
+          # Latest (short cache)
+          aws s3 cp "$APK_PATH" "s3://${BUCKET}/main/skeddy-main-latest.apk" \
+            --endpoint-url "$ENDPOINT" --acl public-read \
+            --content-type "application/vnd.android.package-archive" \
+            --cache-control "max-age=300, must-revalidate"
+
+          # Versioned (long cache)
+          aws s3 cp "$APK_PATH" "s3://${BUCKET}/main/skeddy-main-v${VERSION}.apk" \
+            --endpoint-url "$ENDPOINT" --acl public-read \
+            --content-type "application/vnd.android.package-archive" \
+            --cache-control "max-age=86400"
+
+          echo "Uploaded latest:    main/skeddy-main-latest.apk"
+          echo "Uploaded versioned: main/skeddy-main-v${VERSION}.apk"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Release ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          files: app/build/outputs/apk/release/*.apk
+
+      - name: Cleanup keystore
+        if: always()
+        run: rm -f $GITHUB_WORKSPACE/release.jks

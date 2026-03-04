@@ -1,0 +1,168 @@
+<resources>
+    <string name="app_name">Skeddy Main</string>
+    <string name="screen_login_title">Login</string>
+    <string name="screen_register_title">Register</string>
+    <string name="screen_forgot_password_title">Forgot Password</string>
+    <string name="screen_reset_password_title">Reset Password</string>
+    <string name="screen_dashboard_title">Dashboard</string>
+    <string name="screen_events_title">Events</string>
+    <string name="screen_filters_title">Filters</string>
+    <string name="screen_settings_title">Settings</string>
+
+    <!-- Login Screen -->
+    <string name="login_title">Welcome to Skeddy</string>
+    <string name="login_email_hint">Email</string>
+    <string name="login_password_hint">Password</string>
+    <string name="login_button">Log In</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="register_link">Don\'t have an account? Sign up</string>
+
+    <!-- Forgot Password Screen -->
+    <string name="reset_email_hint">Enter your email</string>
+    <string name="send_code">Send Code</string>
+    <string name="back_to_login">Back to Login</string>
+
+    <!-- Reset Code Screen -->
+    <string name="screen_reset_code_title">Enter Reset Code</string>
+    <string name="reset_code_sent_to">We sent a 6-digit code to %s</string>
+    <string name="reset_code_hint">6-digit code</string>
+    <string name="reset_code_expires_in">Code expires in %d:%02d</string>
+    <string name="resend_code">Resend Code</string>
+    <string name="error_invalid_reset_code">Invalid or expired code. Please request a new one.</string>
+
+    <!-- Reset Password Screen -->
+    <string name="new_password_hint">New Password</string>
+    <string name="reset_password_button">Reset Password</string>
+    <string name="reset_password_success">Password reset successfully. Please log in.</string>
+
+    <!-- Verify Email Screen -->
+    <string name="screen_verify_email_title">Verify Email</string>
+    <string name="verify_code_sent_to">We sent a verification code to %s</string>
+    <string name="verify_code_hint">6-digit code</string>
+    <string name="skip_for_now">Skip for now</string>
+    <string name="error_invalid_verification_code">Invalid or expired code. Please try again.</string>
+    <string name="error_already_verified">Email already verified.</string>
+
+    <!-- Register Screen -->
+    <string name="register_button">Create Account</string>
+    <string name="login_link">Already have an account? Log in</string>
+    <string name="confirm_password_hint">Confirm Password</string>
+
+    <!-- Validation Errors -->
+    <string name="error_invalid_email">Please enter a valid email address</string>
+    <string name="error_password_too_short">Password must be at least 8 characters</string>
+    <string name="error_passwords_mismatch">Passwords do not match</string>
+    <string name="error_invalid_credentials">Invalid email or password</string>
+    <string name="error_email_already_exists">This email is already registered</string>
+    <string name="error_network">Network error. Please check your connection.</string>
+    <string name="error_server">Server error. Please try again.</string>
+    <string name="error_unknown">Something went wrong. Please try again.</string>
+    <string name="error_pairing_code_expired">Pairing code expired. Please try again.</string>
+
+    <!-- Email Not Verified Dialog -->
+    <string name="email_not_verified_title">Email Not Verified</string>
+    <string name="email_not_verified_message">Please verify your email before starting search.</string>
+
+    <!-- Verification Banner -->
+    <string name="verify_email_banner_title">Verify your email</string>
+    <string name="verify_email_banner_subtitle">Please verify your email to start searching.</string>
+    <string name="verify_now">Verify Now</string>
+
+    <!-- Dashboard -->
+    <string name="device_not_paired">No search device paired</string>
+    <string name="device_online">Search device online</string>
+    <string name="device_offline">Search device offline</string>
+    <string name="device_update_required">Search App update required</string>
+    <string name="device_update_required_detail">Please update Search App to continue searching</string>
+    <string name="last_ping">Last ping: %s</string>
+    <string name="pair_device">Pair Search Device</string>
+
+    <!-- Search Control -->
+    <string name="search_start">Start Search</string>
+    <string name="search_stop">Stop Search</string>
+    <string name="search_status_searching">Searching</string>
+    <string name="search_status_active_offline">Search active but device offline</string>
+    <string name="search_status_stopped">Search stopped</string>
+    <string name="search_starting">Starting search\u2026</string>
+    <string name="search_stopping">Stopping search\u2026</string>
+
+    <!-- Last Ride Card -->
+    <string name="event_accepted">Accepted</string>
+    <string name="last_ride_time_ago">%s ago</string>
+    <string name="last_ride_payout_format">$%s</string>
+    <string name="last_ride_duration_distance">%1$s · %2$s</string>
+
+    <!-- Events Screen -->
+    <string name="no_events">No rides found yet</string>
+    <string name="retry">Retry</string>
+
+    <!-- Pairing Dialog -->
+    <string name="pairing_code_title">Enter this code on your search device</string>
+    <string name="pairing_expires">Code expires in %s</string>
+    <string name="pairing_waiting">Waiting for search device…</string>
+    <string name="cancel">Cancel</string>
+    <string name="try_again">Try Again</string>
+
+    <!-- Filters Screen -->
+    <string name="filter_min_price">Minimum Ride Payout</string>
+    <string name="filter_start_time">Start Time</string>
+    <string name="filter_working_time">Working Time: %d h</string>
+    <string name="filter_working_days">Working Days</string>
+    <string name="filter_save">Save</string>
+    <string name="filters_saved">Filters saved. Changes apply on next search cycle.</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_rides">Ride Notifications</string>
+    <string name="notif_channel_alerts">Alerts</string>
+    <string name="notif_ride_accepted_title">Ride Accepted: $%s</string>
+    <string name="notif_ride_accepted_body">%1$s · %2$s</string>
+    <string name="notif_offline_title">Search Device Offline</string>
+    <string name="notif_offline_body">No ping from search device for 30 minutes</string>
+    <string name="notif_permission_rationale_title">Enable Notifications?</string>
+    <string name="notif_permission_rationale_message">Skeddy uses notifications to alert you about accepted rides and when your search device goes offline. Without notifications, you may miss important updates.</string>
+    <string name="notif_permission_rationale_confirm">Enable</string>
+    <string name="notif_permission_rationale_dismiss">Not Now</string>
+    <string name="notif_permission_denied_message">Notifications disabled. Enable in Settings to receive ride alerts.</string>
+    <string name="notif_permission_settings">Open Settings</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_account">Account</string>
+    <string name="settings_device">Device</string>
+    <string name="settings_preferences">Preferences</string>
+    <string name="settings_account_actions">Account Actions</string>
+    <string name="settings_email_label">Email</string>
+    <string name="phone_number_label">Phone Number</string>
+    <string name="phone_number_hint">+1 (234) 567-8900</string>
+    <string name="phone_number_description">Add your phone number to transfer credits from the previous system.</string>
+    <string name="phone_number_saved">Phone number saved</string>
+    <string name="phone_number_removed">Phone number removed</string>
+    <string name="phone_number_already_exists">This phone number is already registered</string>
+    <string name="phone_number_invalid">Invalid phone number format</string>
+    <string name="change_password">Change Password</string>
+    <string name="current_password_hint">Current Password</string>
+    <string name="new_password_hint_settings">New Password</string>
+    <string name="change_password_button">Change Password</string>
+    <string name="change_password_success">Password changed successfully</string>
+    <string name="error_invalid_current_password">Current password is incorrect</string>
+    <string name="unpair_device">Unpair Device</string>
+    <string name="unpair_confirm">Are you sure you want to unpair your search device?</string>
+    <string name="unpair_success">Device unpaired successfully</string>
+    <string name="pairing_success">Device paired successfully!</string>
+    <string name="search_device_label">Search Device</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_select_language">Select Language</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_spanish" translatable="false">Español</string>
+    <string name="settings_channel_enabled">Enabled</string>
+    <string name="settings_channel_disabled">Disabled</string>
+    <string name="settings_logout">Log Out</string>
+    <string name="delete_account">Delete Account</string>
+    <string name="delete_account_confirm">Enter your password to permanently delete your account. This action cannot be undone.</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_events">Events</string>
+    <string name="nav_filters">Filters</string>
+    <string name="nav_settings">Settings</string>
+</resources>
