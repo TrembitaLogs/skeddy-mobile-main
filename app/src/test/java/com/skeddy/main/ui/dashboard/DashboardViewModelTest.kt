@@ -1,13 +1,11 @@
 package com.skeddy.main.ui.dashboard
 
-import com.skeddy.main.data.remote.models.PairingStatusResponse
 import com.skeddy.main.data.remote.models.ProfileResponse
 import com.skeddy.main.data.remote.models.RideData
 import com.skeddy.main.data.remote.models.RideEvent
 import com.skeddy.main.data.remote.models.RidesResponse
 import com.skeddy.main.data.remote.models.SearchStatusResponse
 import com.skeddy.main.data.repository.AuthRepository
-import com.skeddy.main.data.repository.PairingRepository
 import com.skeddy.main.data.repository.RideRepository
 import com.skeddy.main.data.repository.SearchRepository
 import com.skeddy.main.util.ApiException
@@ -34,7 +32,6 @@ import java.io.IOException
 class DashboardViewModelTest {
 
     private lateinit var searchRepository: SearchRepository
-    private lateinit var pairingRepository: PairingRepository
     private lateinit var rideRepository: RideRepository
     private lateinit var authRepository: AuthRepository
     private val testDispatcher = StandardTestDispatcher()
@@ -43,7 +40,6 @@ class DashboardViewModelTest {
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         searchRepository = mockk()
-        pairingRepository = mockk()
         rideRepository = mockk()
         authRepository = mockk()
     }
@@ -54,20 +50,16 @@ class DashboardViewModelTest {
     }
 
     private fun createViewModel(): DashboardViewModel {
-        return DashboardViewModel(searchRepository, pairingRepository, rideRepository, authRepository)
+        return DashboardViewModel(searchRepository, rideRepository, authRepository)
     }
 
     // region Helper data
-
-    private val pairingStatus = PairingStatusResponse(
-        paired = true,
-        deviceId = "device-123",
-    )
 
     private val searchStatus = SearchStatusResponse(
         isActive = true,
         isOnline = true,
         lastPingAt = "2026-02-09T14:58:30Z",
+        paired = true,
     )
 
     private val rideEvent = RideEvent(
@@ -96,6 +88,7 @@ class DashboardViewModelTest {
         isActive = false,
         isOnline = false,
         lastPingAt = "2026-02-09T14:58:30Z",
+        paired = true,
     )
 
     private val profileVerified = ProfileResponse(
@@ -126,7 +119,6 @@ class DashboardViewModelTest {
 
         // Before coroutines execute, state should be default
         val state = viewModel.uiState.value
-        assertNull(state.pairingStatus)
         assertNull(state.searchStatus)
         assertTrue(state.recentRides.isEmpty())
         assertFalse(state.isRefreshing)
@@ -144,7 +136,6 @@ class DashboardViewModelTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertEquals(pairingStatus, state.pairingStatus)
         assertEquals(searchStatus, state.searchStatus)
         assertEquals(listOf(rideEvent), state.recentRides)
         assertNull(state.error)
@@ -157,7 +148,6 @@ class DashboardViewModelTest {
         createViewModel()
         advanceUntilIdle()
 
-        coVerify(exactly = 1) { pairingRepository.getStatus() }
         coVerify(exactly = 1) { searchRepository.getStatus() }
         coVerify(exactly = 1) { rideRepository.getEvents(limit = 3, offset = 0) }
         coVerify(exactly = 1) { authRepository.getProfile() }
@@ -168,17 +158,15 @@ class DashboardViewModelTest {
     // region refresh() updates data
 
     @Test
-    fun `refresh updates pairingStatus searchStatus and recentRides`() = runTest {
+    fun `refresh updates searchStatus and recentRides`() = runTest {
         stubAllRepositoriesSuccess()
 
         val viewModel = createViewModel()
         advanceUntilIdle()
 
         // Update stubs with new data
-        val newPairing = PairingStatusResponse(paired = false, deviceId = null)
-        val newSearch = SearchStatusResponse(isActive = false, isOnline = false, lastPingAt = null)
+        val newSearch = SearchStatusResponse(isActive = false, isOnline = false, lastPingAt = null, paired = true)
         val newRide = rideEvent.copy(id = "ride-2")
-        coEvery { pairingRepository.getStatus() } returns Result.success(newPairing)
         coEvery { searchRepository.getStatus() } returns Result.success(newSearch)
         coEvery { rideRepository.getEvents(limit = 3, offset = 0) } returns Result.success(
             ridesResponse.copy(events = listOf(newRide))
@@ -188,7 +176,6 @@ class DashboardViewModelTest {
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
-        assertEquals(newPairing, state.pairingStatus)
         assertEquals(newSearch, state.searchStatus)
         assertEquals(listOf(newRide), state.recentRides)
         assertFalse(state.isRefreshing)
@@ -223,8 +210,7 @@ class DashboardViewModelTest {
     @Test
     fun `refresh clears previous error`() = runTest {
         // Init with failure
-        coEvery { pairingRepository.getStatus() } returns Result.failure(IOException("fail"))
-        coEvery { searchRepository.getStatus() } returns Result.success(searchStatus)
+        coEvery { searchRepository.getStatus() } returns Result.failure(IOException("fail"))
         coEvery { rideRepository.getEvents(limit = 3, offset = 0) } returns Result.success(ridesResponse)
         coEvery { authRepository.getProfile() } returns Result.success(profileVerified)
 
@@ -234,7 +220,7 @@ class DashboardViewModelTest {
         assertEquals("fail", viewModel.uiState.value.error)
 
         // Refresh with success
-        coEvery { pairingRepository.getStatus() } returns Result.success(pairingStatus)
+        coEvery { searchRepository.getStatus() } returns Result.success(searchStatus)
 
         viewModel.refresh()
         advanceUntilIdle()
@@ -254,14 +240,12 @@ class DashboardViewModelTest {
         advanceUntilIdle()
 
         // init (1) + single refresh (1) = 2 calls each
-        coVerify(exactly = 2) { pairingRepository.getStatus() }
         coVerify(exactly = 2) { searchRepository.getStatus() }
         coVerify(exactly = 2) { rideRepository.getEvents(limit = 3, offset = 0) }
     }
 
     @Test
     fun `refresh with empty ride events keeps recentRides empty`() = runTest {
-        coEvery { pairingRepository.getStatus() } returns Result.success(pairingStatus)
         coEvery { searchRepository.getStatus() } returns Result.success(searchStatus)
         coEvery { rideRepository.getEvents(limit = 3, offset = 0) } returns Result.success(
             RidesResponse(events = emptyList(), total = 0, limit = 3, offset = 0)
@@ -279,25 +263,7 @@ class DashboardViewModelTest {
     // region Error handling
 
     @Test
-    fun `pairing repository failure records error in state`() = runTest {
-        coEvery { pairingRepository.getStatus() } returns Result.failure(IOException("Network unreachable"))
-        coEvery { searchRepository.getStatus() } returns Result.success(searchStatus)
-        coEvery { rideRepository.getEvents(limit = 3, offset = 0) } returns Result.success(ridesResponse)
-        coEvery { authRepository.getProfile() } returns Result.success(profileVerified)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        val state = viewModel.uiState.value
-        assertEquals("Network unreachable", state.error)
-        // Successful results still applied
-        assertEquals(searchStatus, state.searchStatus)
-        assertEquals(listOf(rideEvent), state.recentRides)
-    }
-
-    @Test
     fun `search repository failure records error in state`() = runTest {
-        coEvery { pairingRepository.getStatus() } returns Result.success(pairingStatus)
         coEvery { searchRepository.getStatus() } returns Result.failure(IOException("Timeout"))
         coEvery { rideRepository.getEvents(limit = 3, offset = 0) } returns Result.success(ridesResponse)
         coEvery { authRepository.getProfile() } returns Result.success(profileVerified)
@@ -307,13 +273,11 @@ class DashboardViewModelTest {
 
         val state = viewModel.uiState.value
         assertEquals("Timeout", state.error)
-        assertEquals(pairingStatus, state.pairingStatus)
         assertEquals(listOf(rideEvent), state.recentRides)
     }
 
     @Test
     fun `ride repository failure records error in state`() = runTest {
-        coEvery { pairingRepository.getStatus() } returns Result.success(pairingStatus)
         coEvery { searchRepository.getStatus() } returns Result.success(searchStatus)
         coEvery { rideRepository.getEvents(limit = 3, offset = 0) } returns Result.failure(IOException("Server error"))
         coEvery { authRepository.getProfile() } returns Result.success(profileVerified)
@@ -323,13 +287,11 @@ class DashboardViewModelTest {
 
         val state = viewModel.uiState.value
         assertEquals("Server error", state.error)
-        assertEquals(pairingStatus, state.pairingStatus)
         assertEquals(searchStatus, state.searchStatus)
     }
 
     @Test
     fun `multiple repository failures record first error`() = runTest {
-        coEvery { pairingRepository.getStatus() } returns Result.failure(IOException("Pairing failed"))
         coEvery { searchRepository.getStatus() } returns Result.failure(IOException("Search failed"))
         coEvery { rideRepository.getEvents(limit = 3, offset = 0) } returns Result.failure(IOException("Ride failed"))
         coEvery { authRepository.getProfile() } returns Result.success(profileVerified)
@@ -337,8 +299,8 @@ class DashboardViewModelTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        // First failure in order: pairing
-        assertEquals("Pairing failed", viewModel.uiState.value.error)
+        // First failure in order: search
+        assertEquals("Search failed", viewModel.uiState.value.error)
     }
 
     @Test
@@ -348,16 +310,16 @@ class DashboardViewModelTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        assertEquals(pairingStatus, viewModel.uiState.value.pairingStatus)
+        assertEquals(searchStatus, viewModel.uiState.value.searchStatus)
 
-        // Refresh with pairing failure
-        coEvery { pairingRepository.getStatus() } returns Result.failure(IOException("fail"))
+        // Refresh with search failure
+        coEvery { searchRepository.getStatus() } returns Result.failure(IOException("fail"))
 
         viewModel.refresh()
         advanceUntilIdle()
 
-        // Previous pairing data preserved
-        assertEquals(pairingStatus, viewModel.uiState.value.pairingStatus)
+        // Previous search data preserved
+        assertEquals(searchStatus, viewModel.uiState.value.searchStatus)
         assertEquals("fail", viewModel.uiState.value.error)
     }
 
@@ -442,9 +404,10 @@ class DashboardViewModelTest {
 
     @Test
     fun `toggleSearch does nothing when not paired`() = runTest {
-        val notPaired = PairingStatusResponse(paired = false, deviceId = null)
-        coEvery { pairingRepository.getStatus() } returns Result.success(notPaired)
-        coEvery { searchRepository.getStatus() } returns Result.success(searchStatusInactive)
+        val notPairedSearch = SearchStatusResponse(
+            isActive = false, isOnline = false, lastPingAt = null, paired = false,
+        )
+        coEvery { searchRepository.getStatus() } returns Result.success(notPairedSearch)
         coEvery { rideRepository.getEvents(limit = 3, offset = 0) } returns Result.success(ridesResponse)
         coEvery { authRepository.getProfile() } returns Result.success(profileVerified)
 
@@ -719,7 +682,6 @@ class DashboardViewModelTest {
         val state = viewModel.uiState.value
         assertNull(state.error)
         // Other state fields should remain
-        assertEquals(pairingStatus, state.pairingStatus)
         assertEquals(listOf(rideEvent), state.recentRides)
     }
 
@@ -732,7 +694,6 @@ class DashboardViewModelTest {
         profile: ProfileResponse = profileVerified,
     ) {
         val search = if (searchActive) searchStatus else searchStatusInactive
-        coEvery { pairingRepository.getStatus() } returns Result.success(pairingStatus)
         coEvery { searchRepository.getStatus() } returns Result.success(search)
         coEvery { rideRepository.getEvents(limit = 3, offset = 0) } returns Result.success(ridesResponse)
         coEvery { authRepository.getProfile() } returns Result.success(profile)

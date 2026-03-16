@@ -7,8 +7,6 @@ import com.skeddy.main.data.remote.models.FcmRegisterRequest
 import com.skeddy.main.data.remote.models.FiltersResponse
 import com.skeddy.main.data.remote.models.LoginRequest
 import com.skeddy.main.data.remote.models.OkResponse
-import com.skeddy.main.data.remote.models.PairingCodeResponse
-import com.skeddy.main.data.remote.models.PairingStatusResponse
 import com.skeddy.main.data.remote.models.ProfileResponse
 import com.skeddy.main.data.remote.models.RefreshRequest
 import com.skeddy.main.data.remote.models.RegisterRequest
@@ -20,7 +18,6 @@ import com.skeddy.main.data.remote.models.UpdateFiltersRequest
 import com.skeddy.main.data.remote.models.UpdatePhoneRequest
 import com.skeddy.main.data.remote.models.VerifyEmailRequest
 import retrofit2.http.Body
-import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.HTTP
 import retrofit2.http.POST
@@ -71,17 +68,6 @@ interface SkeddyApi {
 
     @POST("fcm/register")
     suspend fun registerFcm(@Body request: FcmRegisterRequest): OkResponse
-
-    // Pairing
-
-    @POST("pairing/generate")
-    suspend fun generatePairingCode(): PairingCodeResponse
-
-    @GET("pairing/status")
-    suspend fun getPairingStatus(): PairingStatusResponse
-
-    @DELETE("pairing")
-    suspend fun unpair(): OkResponse
 
     // Filters
 

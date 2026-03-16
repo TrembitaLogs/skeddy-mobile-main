@@ -41,7 +41,6 @@ import com.skeddy.main.ui.permission.NotificationPermissionHandler
 @Composable
 fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
-    onNavigateToPairing: () -> Unit,
     onNavigateToVerifyEmail: (email: String) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -64,7 +63,6 @@ fun DashboardScreen(
         snackbarHostState = snackbarHostState,
         onRefresh = viewModel::refresh,
         onToggleSearch = viewModel::toggleSearch,
-        onPairDevice = onNavigateToPairing,
         onDismissError = viewModel::dismissError,
         onNavigateToVerifyEmail = onNavigateToVerifyEmail,
         onDismissEmailNotVerifiedDialog = viewModel::dismissEmailNotVerifiedDialog,
@@ -78,7 +76,6 @@ internal fun DashboardContent(
     snackbarHostState: SnackbarHostState,
     onRefresh: () -> Unit,
     onToggleSearch: () -> Unit,
-    onPairDevice: () -> Unit,
     onDismissError: () -> Unit,
     onNavigateToVerifyEmail: (email: String) -> Unit,
     onDismissEmailNotVerifiedDialog: () -> Unit,
@@ -142,15 +139,13 @@ internal fun DashboardContent(
                 }
 
                 DeviceStatusCard(
-                    pairingStatus = uiState.pairingStatus,
                     searchStatus = uiState.searchStatus,
-                    onPairDevice = onPairDevice,
                 )
 
                 SearchControlButton(
                     isSearching = uiState.searchStatus?.isActive == true,
                     isOnline = uiState.searchStatus?.isOnline == true,
-                    isPaired = uiState.pairingStatus?.paired == true,
+                    isPaired = uiState.searchStatus?.paired == true,
                     isPending = uiState.isSearchPending,
                     pendingAction = uiState.pendingSearchAction,
                     onToggle = onToggleSearch,

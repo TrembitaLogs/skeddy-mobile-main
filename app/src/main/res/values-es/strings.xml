@@ -57,7 +57,6 @@
     <string name="error_network">Error de red. Verifique su conexión.</string>
     <string name="error_server">Error del servidor. Inténtelo de nuevo.</string>
     <string name="error_unknown">Algo salió mal. Inténtelo de nuevo.</string>
-    <string name="error_pairing_code_expired">Código de emparejamiento expirado. Inténtelo de nuevo.</string>
 
     <!-- Email Not Verified Dialog -->
     <string name="email_not_verified_title">Email no verificado</string>
@@ -69,13 +68,13 @@
     <string name="verify_now">Verificar ahora</string>
 
     <!-- Dashboard -->
-    <string name="device_not_paired">Sin dispositivo de búsqueda</string>
+    <string name="device_not_connected">Sin dispositivo de búsqueda conectado</string>
     <string name="device_online">Dispositivo de búsqueda en línea</string>
     <string name="device_offline">Dispositivo de búsqueda desconectado</string>
     <string name="device_update_required">Actualización de Search App requerida</string>
     <string name="device_update_required_detail">Actualice Search App para continuar buscando</string>
     <string name="last_ping">Último ping: %s</string>
-    <string name="pair_device">Emparejar Dispositivo</string>
+    <string name="device_setup_hint">Inicie sesión en Search App en su dispositivo de búsqueda para comenzar</string>
 
     <!-- Search Control -->
     <string name="search_start">Iniciar Búsqueda</string>
@@ -96,10 +95,7 @@
     <string name="no_events">Aún no se han encontrado viajes</string>
     <string name="retry">Reintentar</string>
 
-    <!-- Pairing Dialog -->
-    <string name="pairing_code_title">Ingrese este código en su dispositivo de búsqueda</string>
-    <string name="pairing_expires">El código expira en %s</string>
-    <string name="pairing_waiting">Esperando dispositivo de búsqueda…</string>
+    <!-- Common -->
     <string name="cancel">Cancelar</string>
     <string name="try_again">Reintentar</string>
 
@@ -127,7 +123,6 @@
 
     <!-- Settings Screen -->
     <string name="settings_account">Cuenta</string>
-    <string name="settings_device">Dispositivo</string>
     <string name="settings_preferences">Preferencias</string>
     <string name="settings_account_actions">Acciones de Cuenta</string>
     <string name="settings_email_label">Correo Electrónico</string>
@@ -144,11 +139,6 @@
     <string name="change_password_button">Cambiar Contraseña</string>
     <string name="change_password_success">Contraseña cambiada exitosamente</string>
     <string name="error_invalid_current_password">La contraseña actual es incorrecta</string>
-    <string name="unpair_device">Desemparejar Dispositivo</string>
-    <string name="unpair_confirm">¿Está seguro de que desea desemparejar su dispositivo de búsqueda?</string>
-    <string name="unpair_success">Dispositivo desemparejado exitosamente</string>
-    <string name="pairing_success">¡Dispositivo emparejado exitosamente!</string>
-    <string name="search_device_label">Dispositivo de Búsqueda</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_notifications">Notificaciones</string>
     <string name="settings_select_language">Seleccionar Idioma</string>

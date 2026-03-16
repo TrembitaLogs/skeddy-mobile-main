@@ -138,28 +138,6 @@ class AppNavigationTest {
         composeTestRule.onNodeWithTag("screen_settings").assertIsDisplayed()
     }
 
-    // Pairing navigation tests
-
-    @Test
-    fun navigation_toPairingScreen() {
-        setupNavigation(isLoggedIn = true)
-        composeTestRule.runOnUiThread { navController.navigate(Pairing) }
-        composeTestRule.waitForIdle()
-        // Pairing route is reachable (placeholder — no screen_pairing tag yet)
-        composeTestRule.onNodeWithTag("screen_dashboard").assertDoesNotExist()
-    }
-
-    @Test
-    fun backNavigation_fromPairing_returnsToDashboard() {
-        setupNavigation(isLoggedIn = true)
-        composeTestRule.runOnUiThread { navController.navigate(Pairing) }
-        composeTestRule.waitForIdle()
-
-        composeTestRule.runOnUiThread { navController.popBackStack() }
-        composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("screen_dashboard").assertIsDisplayed()
-    }
-
     // Back navigation tests
 
     @Test

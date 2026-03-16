@@ -57,7 +57,6 @@
     <string name="error_network">Network error. Please check your connection.</string>
     <string name="error_server">Server error. Please try again.</string>
     <string name="error_unknown">Something went wrong. Please try again.</string>
-    <string name="error_pairing_code_expired">Pairing code expired. Please try again.</string>
 
     <!-- Email Not Verified Dialog -->
     <string name="email_not_verified_title">Email Not Verified</string>
@@ -69,13 +68,13 @@
     <string name="verify_now">Verify Now</string>
 
     <!-- Dashboard -->
-    <string name="device_not_paired">No search device paired</string>
+    <string name="device_not_connected">No search device connected</string>
     <string name="device_online">Search device online</string>
     <string name="device_offline">Search device offline</string>
     <string name="device_update_required">Search App update required</string>
     <string name="device_update_required_detail">Please update Search App to continue searching</string>
     <string name="last_ping">Last ping: %s</string>
-    <string name="pair_device">Pair Search Device</string>
+    <string name="device_setup_hint">Log in to Search App on your search device to get started</string>
 
     <!-- Search Control -->
     <string name="search_start">Start Search</string>
@@ -96,10 +95,7 @@
     <string name="no_events">No rides found yet</string>
     <string name="retry">Retry</string>
 
-    <!-- Pairing Dialog -->
-    <string name="pairing_code_title">Enter this code on your search device</string>
-    <string name="pairing_expires">Code expires in %s</string>
-    <string name="pairing_waiting">Waiting for search device…</string>
+    <!-- Common -->
     <string name="cancel">Cancel</string>
     <string name="try_again">Try Again</string>
 
@@ -127,7 +123,6 @@
 
     <!-- Settings Screen -->
     <string name="settings_account">Account</string>
-    <string name="settings_device">Device</string>
     <string name="settings_preferences">Preferences</string>
     <string name="settings_account_actions">Account Actions</string>
     <string name="settings_email_label">Email</string>
@@ -144,11 +139,6 @@
     <string name="change_password_button">Change Password</string>
     <string name="change_password_success">Password changed successfully</string>
     <string name="error_invalid_current_password">Current password is incorrect</string>
-    <string name="unpair_device">Unpair Device</string>
-    <string name="unpair_confirm">Are you sure you want to unpair your search device?</string>
-    <string name="unpair_success">Device unpaired successfully</string>
-    <string name="pairing_success">Device paired successfully!</string>
-    <string name="search_device_label">Search Device</string>
     <string name="settings_language">Language</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_select_language">Select Language</string>

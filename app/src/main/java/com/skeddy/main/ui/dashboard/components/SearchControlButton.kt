@@ -131,7 +131,7 @@ private fun SearchStatusRow(
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = stringResource(R.string.device_not_paired),
+                    text = stringResource(R.string.device_not_connected),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

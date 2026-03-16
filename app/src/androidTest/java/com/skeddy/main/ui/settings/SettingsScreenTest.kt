@@ -36,12 +36,8 @@ class SettingsScreenTest {
 
     private fun loadedState(
         profile: ProfileResponse = sampleProfile,
-        isPaired: Boolean = false,
-        deviceModel: String? = null,
     ) = SettingsUiState(
         profile = profile,
-        isPaired = isPaired,
-        deviceModel = deviceModel,
         isLoading = false,
     )
 
@@ -51,10 +47,6 @@ class SettingsScreenTest {
         onChangePasswordClick: () -> Unit = {},
         onChangePasswordConfirm: (String, String) -> Unit = { _, _ -> },
         onChangePasswordDismiss: () -> Unit = {},
-        onPairDeviceClick: () -> Unit = {},
-        onUnpairDeviceClick: () -> Unit = {},
-        onUnpairConfirm: () -> Unit = {},
-        onUnpairDismiss: () -> Unit = {},
         onLanguageClick: () -> Unit = {},
         onLanguageSelected: (String) -> Unit = {},
         onLanguageDismiss: () -> Unit = {},
@@ -74,10 +66,6 @@ class SettingsScreenTest {
                 onChangePasswordClick = onChangePasswordClick,
                 onChangePasswordConfirm = onChangePasswordConfirm,
                 onChangePasswordDismiss = onChangePasswordDismiss,
-                onPairDeviceClick = onPairDeviceClick,
-                onUnpairDeviceClick = onUnpairDeviceClick,
-                onUnpairConfirm = onUnpairConfirm,
-                onUnpairDismiss = onUnpairDismiss,
                 onLanguageClick = onLanguageClick,
                 onLanguageSelected = onLanguageSelected,
                 onLanguageDismiss = onLanguageDismiss,
@@ -113,14 +101,13 @@ class SettingsScreenTest {
 
     // endregion
 
-    // region 2. All 4 sections are displayed in LazyColumn
+    // region 2. All sections are displayed in LazyColumn
 
     @Test
     fun allSections_displayed() {
         setContent()
 
         composeTestRule.onNodeWithTag("settings_section_account").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("settings_section_device").assertIsDisplayed()
         composeTestRule.onNodeWithTag("settings_section_preferences").assertIsDisplayed()
         composeTestRule.onNodeWithTag("settings_section_actions").assertIsDisplayed()
     }
@@ -144,13 +131,6 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun deviceSection_showsTitle() {
-        setContent()
-
-        composeTestRule.onNodeWithText("Device").assertIsDisplayed()
-    }
-
-    @Test
     fun preferencesSection_showsTitle() {
         setContent()
 
@@ -171,20 +151,6 @@ class SettingsScreenTest {
         composeTestRule.onNodeWithTag("settings_item_email").assertIsDisplayed()
         composeTestRule.onNodeWithTag("settings_item_phone").assertIsDisplayed()
         composeTestRule.onNodeWithTag("settings_item_change_password").assertIsDisplayed()
-    }
-
-    @Test
-    fun deviceSection_showsPairItem_whenNotPaired() {
-        setContent(uiState = loadedState(isPaired = false))
-
-        composeTestRule.onNodeWithTag("settings_item_pair").assertIsDisplayed()
-    }
-
-    @Test
-    fun deviceSection_showsUnpairItem_whenPaired() {
-        setContent(uiState = loadedState(isPaired = true))
-
-        composeTestRule.onNodeWithTag("settings_item_unpair").assertIsDisplayed()
     }
 
     @Test
@@ -213,32 +179,6 @@ class SettingsScreenTest {
         setContent(onChangePasswordClick = { clicked = true })
 
         composeTestRule.onNodeWithTag("settings_item_change_password").performClick()
-
-        assertTrue(clicked)
-    }
-
-    @Test
-    fun pairDeviceItem_callsOnClick() {
-        var clicked = false
-        setContent(
-            uiState = loadedState(isPaired = false),
-            onPairDeviceClick = { clicked = true },
-        )
-
-        composeTestRule.onNodeWithTag("settings_item_pair").performClick()
-
-        assertTrue(clicked)
-    }
-
-    @Test
-    fun unpairDeviceItem_callsOnClick() {
-        var clicked = false
-        setContent(
-            uiState = loadedState(isPaired = true),
-            onUnpairDeviceClick = { clicked = true },
-        )
-
-        composeTestRule.onNodeWithTag("settings_item_unpair").performClick()
 
         assertTrue(clicked)
     }
@@ -590,124 +530,6 @@ class SettingsScreenTest {
         )
 
         composeTestRule.onNodeWithTag("change_password_loading").assertIsDisplayed()
-    }
-
-    // endregion
-
-    // region 10. Device model display
-
-    @Test
-    fun deviceSection_showsDeviceModel_whenPairedWithModel() {
-        setContent(
-            uiState = loadedState(isPaired = true, deviceModel = "Samsung Galaxy A14"),
-        )
-
-        composeTestRule.onNodeWithTag("settings_item_device_model").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Samsung Galaxy A14").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Search Device").assertIsDisplayed()
-    }
-
-    @Test
-    fun deviceSection_hidesDeviceModel_whenPairedWithoutModel() {
-        setContent(
-            uiState = loadedState(isPaired = true, deviceModel = null),
-        )
-
-        composeTestRule.onNodeWithTag("settings_item_device_model").assertDoesNotExist()
-        composeTestRule.onNodeWithTag("settings_item_unpair").assertIsDisplayed()
-    }
-
-    @Test
-    fun deviceSection_hidesDeviceModel_whenNotPaired() {
-        setContent(
-            uiState = loadedState(isPaired = false),
-        )
-
-        composeTestRule.onNodeWithTag("settings_item_device_model").assertDoesNotExist()
-    }
-
-    // endregion
-
-    // region 11. Unpair confirmation dialog
-
-    @Test
-    fun unpairDialog_displayed_whenShowUnpairDialogTrue() {
-        setContent(
-            uiState = loadedState(isPaired = true).copy(showUnpairDialog = true),
-        )
-
-        composeTestRule.onNodeWithTag("unpair_dialog").assertIsDisplayed()
-    }
-
-    @Test
-    fun unpairDialog_notDisplayed_whenShowUnpairDialogFalse() {
-        setContent(
-            uiState = loadedState(isPaired = true).copy(showUnpairDialog = false),
-        )
-
-        composeTestRule.onNodeWithTag("unpair_dialog").assertDoesNotExist()
-    }
-
-    @Test
-    fun unpairDialog_showsTitleAndText() {
-        setContent(
-            uiState = loadedState(isPaired = true).copy(showUnpairDialog = true),
-        )
-
-        composeTestRule.onNodeWithTag("unpair_dialog_title").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("unpair_dialog_text").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Are you sure you want to unpair your search device?")
-            .assertIsDisplayed()
-    }
-
-    @Test
-    fun unpairDialog_confirmButton_callsOnConfirm() {
-        var confirmed = false
-        setContent(
-            uiState = loadedState(isPaired = true).copy(showUnpairDialog = true),
-            onUnpairConfirm = { confirmed = true },
-        )
-
-        composeTestRule.onNodeWithTag("unpair_confirm_button").performClick()
-
-        assertTrue(confirmed)
-    }
-
-    @Test
-    fun unpairDialog_dismissButton_callsOnDismiss() {
-        var dismissed = false
-        setContent(
-            uiState = loadedState(isPaired = true).copy(showUnpairDialog = true),
-            onUnpairDismiss = { dismissed = true },
-        )
-
-        composeTestRule.onNodeWithTag("unpair_dismiss_button").performClick()
-
-        assertTrue(dismissed)
-    }
-
-    @Test
-    fun unpairDialog_confirmButton_disabled_whenUnpairing() {
-        setContent(
-            uiState = loadedState(isPaired = true).copy(
-                showUnpairDialog = true,
-                isUnpairing = true,
-            ),
-        )
-
-        composeTestRule.onNodeWithTag("unpair_confirm_button").assertIsNotEnabled()
-    }
-
-    @Test
-    fun unpairDialog_showsLoadingIndicator_whenUnpairing() {
-        setContent(
-            uiState = loadedState(isPaired = true).copy(
-                showUnpairDialog = true,
-                isUnpairing = true,
-            ),
-        )
-
-        composeTestRule.onNodeWithTag("unpair_loading").assertIsDisplayed()
     }
 
     // endregion

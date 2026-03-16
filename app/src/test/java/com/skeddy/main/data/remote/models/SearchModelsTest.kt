@@ -78,6 +78,37 @@ class SearchModelsTest {
     }
 
     @Test
+    fun `SearchStatusResponse deserializes paired true`() {
+        val jsonString = """
+            {
+                "is_active": true,
+                "is_online": true,
+                "last_ping_at": "2026-02-09T14:58:30Z",
+                "paired": true
+            }
+        """.trimIndent()
+
+        val response = json.decodeFromString<SearchStatusResponse>(jsonString)
+
+        assertTrue(response.paired)
+    }
+
+    @Test
+    fun `SearchStatusResponse defaults paired to false when missing`() {
+        val jsonString = """
+            {
+                "is_active": false,
+                "is_online": false,
+                "last_ping_at": null
+            }
+        """.trimIndent()
+
+        val response = json.decodeFromString<SearchStatusResponse>(jsonString)
+
+        assertFalse(response.paired)
+    }
+
+    @Test
     fun `FcmRegisterRequest serializes with snake_case fcm_token`() {
         val request = FcmRegisterRequest(fcmToken = "firebase_token_string")
         val result = json.encodeToString(request)
