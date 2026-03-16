@@ -25,7 +25,6 @@ import com.skeddy.main.ui.auth.VerifyEmailScreen
 import com.skeddy.main.ui.dashboard.DashboardScreen
 import com.skeddy.main.ui.events.EventsScreen
 import com.skeddy.main.ui.filters.FiltersScreen
-import com.skeddy.main.ui.pairing.PairingDialog
 import com.skeddy.main.ui.settings.SettingsScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -64,9 +63,6 @@ object Filters
 
 @Serializable
 object Settings
-
-@Serializable
-object Pairing
 
 @Composable
 fun AppNavigation(
@@ -235,14 +231,7 @@ fun AppNavigation(
         // Main Flow
         composable<Dashboard> {
             DashboardScreen(
-                onNavigateToPairing = { navController.navigate(Pairing) },
                 onNavigateToVerifyEmail = { email -> navController.navigate(VerifyEmail(email)) },
-            )
-        }
-        composable<Pairing> {
-            PairingDialog(
-                onDismiss = { navController.popBackStack() },
-                onSuccess = { navController.popBackStack() },
             )
         }
         composable<Events> { EventsScreen() }

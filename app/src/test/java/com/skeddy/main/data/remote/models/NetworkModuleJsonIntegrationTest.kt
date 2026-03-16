@@ -140,38 +140,6 @@ class NetworkModuleJsonIntegrationTest {
     }
 
     @Test
-    fun `PairingCodeResponse ignores unknown fields from server`() {
-        val jsonString = """
-            {
-                "code": "482917",
-                "expires_at": "2026-02-09T15:05:00Z",
-                "ttl_seconds": 300
-            }
-        """.trimIndent()
-
-        val response = json.decodeFromString<PairingCodeResponse>(jsonString)
-
-        assertEquals("482917", response.code)
-        assertEquals("2026-02-09T15:05:00Z", response.expiresAt)
-    }
-
-    @Test
-    fun `PairingStatusResponse ignores unknown fields from server`() {
-        val jsonString = """
-            {
-                "paired": true,
-                "device_id": "android_device_123",
-                "paired_at": "2026-02-09T10:00:00Z"
-            }
-        """.trimIndent()
-
-        val response = json.decodeFromString<PairingStatusResponse>(jsonString)
-
-        assertTrue(response.paired)
-        assertEquals("android_device_123", response.deviceId)
-    }
-
-    @Test
     fun `OkResponse ignores unknown fields from server`() {
         val jsonString = """{"ok": true, "request_id": "req-abc-123"}"""
 
@@ -344,54 +312,6 @@ class NetworkModuleJsonIntegrationTest {
         assertTrue(response.emailVerified)
         assertEquals("+12025551234", response.phoneNumber)
         assertEquals("2026-02-09T10:00:00Z", response.createdAt)
-    }
-
-    @Test
-    fun `PairingCodeResponse deserializes exact API contract format`() {
-        // Exact JSON from API contract: POST /pairing/generate
-        val jsonString = """
-            {
-                "code": "482917",
-                "expires_at": "2026-02-09T15:05:00Z"
-            }
-        """.trimIndent()
-
-        val response = json.decodeFromString<PairingCodeResponse>(jsonString)
-
-        assertEquals("482917", response.code)
-        assertEquals("2026-02-09T15:05:00Z", response.expiresAt)
-    }
-
-    @Test
-    fun `PairingStatusResponse deserializes exact API contract format - paired`() {
-        // Exact JSON from API contract: GET /pairing/status (paired)
-        val jsonString = """
-            {
-                "paired": true,
-                "device_id": "android_device_unique_id"
-            }
-        """.trimIndent()
-
-        val response = json.decodeFromString<PairingStatusResponse>(jsonString)
-
-        assertTrue(response.paired)
-        assertEquals("android_device_unique_id", response.deviceId)
-    }
-
-    @Test
-    fun `PairingStatusResponse deserializes exact API contract format - not paired`() {
-        // Exact JSON from API contract: GET /pairing/status (not paired)
-        val jsonString = """
-            {
-                "paired": false,
-                "device_id": null
-            }
-        """.trimIndent()
-
-        val response = json.decodeFromString<PairingStatusResponse>(jsonString)
-
-        assertEquals(false, response.paired)
-        assertNull(response.deviceId)
     }
 
     @Test

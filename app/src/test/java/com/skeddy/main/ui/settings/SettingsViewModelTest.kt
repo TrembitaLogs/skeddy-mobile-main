@@ -1,11 +1,8 @@
 package com.skeddy.main.ui.settings
 
 import com.skeddy.main.R
-import com.skeddy.main.data.remote.models.PairingStatusResponse
 import com.skeddy.main.data.remote.models.ProfileResponse
 import com.skeddy.main.data.repository.AuthRepository
-import com.skeddy.main.data.repository.PairingRepository
-import com.skeddy.main.ui.settings.DEFAULT_LANGUAGE
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -31,7 +28,6 @@ import java.io.IOException
 class SettingsViewModelTest {
 
     private lateinit var authRepository: AuthRepository
-    private lateinit var pairingRepository: PairingRepository
     private val testDispatcher = StandardTestDispatcher()
 
     private val sampleProfile = ProfileResponse(
@@ -42,23 +38,10 @@ class SettingsViewModelTest {
         createdAt = "2025-01-01T00:00:00Z",
     )
 
-    private val pairedStatus = PairingStatusResponse(
-        paired = true,
-        deviceId = "device-abc",
-        deviceModel = "Samsung Galaxy A14",
-    )
-
-    private val unpairedStatus = PairingStatusResponse(
-        paired = false,
-        deviceId = null,
-        deviceModel = null,
-    )
-
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         authRepository = mockk()
-        pairingRepository = mockk()
     }
 
     @After
@@ -68,27 +51,24 @@ class SettingsViewModelTest {
 
     private fun stubSuccess(
         profile: ProfileResponse = sampleProfile,
-        pairingStatus: PairingStatusResponse = pairedStatus,
     ) {
         coEvery { authRepository.getProfile() } returns Result.success(profile)
-        coEvery { pairingRepository.getStatus() } returns Result.success(pairingStatus)
     }
 
     private fun createViewModel(): SettingsViewModel {
-        return SettingsViewModel(authRepository, pairingRepository)
+        return SettingsViewModel(authRepository)
     }
 
     // region init - loadData
 
     @Test
-    fun `init loads profile and pairing status`() = runTest {
+    fun `init loads profile`() = runTest {
         stubSuccess()
 
         createViewModel()
         advanceUntilIdle()
 
         coVerify(exactly = 1) { authRepository.getProfile() }
-        coVerify(exactly = 1) { pairingRepository.getStatus() }
     }
 
     @Test
@@ -125,26 +105,6 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `init maps paired status to uiState`() = runTest {
-        stubSuccess(pairingStatus = pairedStatus)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        assertTrue(viewModel.uiState.value.isPaired)
-    }
-
-    @Test
-    fun `init maps unpaired status to uiState`() = runTest {
-        stubSuccess(pairingStatus = unpairedStatus)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        assertFalse(viewModel.uiState.value.isPaired)
-    }
-
-    @Test
     fun `init handles profile with null phone number`() = runTest {
         val profileNoPhone = sampleProfile.copy(phoneNumber = null)
         stubSuccess(profile = profileNoPhone)
@@ -157,26 +117,6 @@ class SettingsViewModelTest {
         assertNull(state.profile?.phoneNumber)
     }
 
-    @Test
-    fun `init maps deviceModel from paired status`() = runTest {
-        stubSuccess(pairingStatus = pairedStatus)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        assertEquals("Samsung Galaxy A14", viewModel.uiState.value.deviceModel)
-    }
-
-    @Test
-    fun `init maps null deviceModel when unpaired`() = runTest {
-        stubSuccess(pairingStatus = unpairedStatus)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        assertNull(viewModel.uiState.value.deviceModel)
-    }
-
     // endregion
 
     // region init - error handling
@@ -184,7 +124,6 @@ class SettingsViewModelTest {
     @Test
     fun `init sets network error when profile fetch fails with IOException`() = runTest {
         coEvery { authRepository.getProfile() } returns Result.failure(IOException("No network"))
-        coEvery { pairingRepository.getStatus() } returns Result.success(pairedStatus)
 
         val viewModel = createViewModel()
         advanceUntilIdle()
@@ -192,8 +131,6 @@ class SettingsViewModelTest {
         val state = viewModel.uiState.value
         assertFalse(state.isLoading)
         assertEquals(R.string.error_network, state.errorResId)
-        // Pairing status should still be populated from successful call
-        assertTrue(state.isPaired)
     }
 
     @Test
@@ -203,42 +140,11 @@ class SettingsViewModelTest {
                 retrofit2.Response.error<ProfileResponse>(500, "Server Error".toResponseBody(null))
             )
         )
-        coEvery { pairingRepository.getStatus() } returns Result.success(pairedStatus)
 
         val viewModel = createViewModel()
         advanceUntilIdle()
 
         assertEquals(R.string.error_server, viewModel.uiState.value.errorResId)
-    }
-
-    @Test
-    fun `init sets error when pairing fetch fails`() = runTest {
-        coEvery { authRepository.getProfile() } returns Result.success(sampleProfile)
-        coEvery { pairingRepository.getStatus() } returns Result.failure(IOException("No network"))
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        val state = viewModel.uiState.value
-        assertFalse(state.isLoading)
-        assertEquals(R.string.error_network, state.errorResId)
-        // Profile should still be populated from successful call
-        assertNotNull(state.profile)
-    }
-
-    @Test
-    fun `init sets error when both fetches fail`() = runTest {
-        coEvery { authRepository.getProfile() } returns Result.failure(IOException("No network"))
-        coEvery { pairingRepository.getStatus() } returns Result.failure(IOException("No network"))
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        val state = viewModel.uiState.value
-        assertFalse(state.isLoading)
-        assertEquals(R.string.error_network, state.errorResId)
-        assertNull(state.profile)
-        assertFalse(state.isPaired)
     }
 
     // endregion
@@ -248,7 +154,6 @@ class SettingsViewModelTest {
     @Test
     fun `clearError resets errorResId to null`() = runTest {
         coEvery { authRepository.getProfile() } returns Result.failure(IOException("fail"))
-        coEvery { pairingRepository.getStatus() } returns Result.failure(IOException("fail"))
 
         val viewModel = createViewModel()
         advanceUntilIdle()
@@ -563,212 +468,6 @@ class SettingsViewModelTest {
 
     // endregion
 
-    // region showPairingDialog / dismissPairingDialog / onPairingSuccess
-
-    @Test
-    fun `showPairingDialog sets showPairingDialog true`() = runTest {
-        stubSuccess()
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        viewModel.showPairingDialog()
-
-        assertTrue(viewModel.uiState.value.showPairingDialog)
-    }
-
-    @Test
-    fun `dismissPairingDialog sets showPairingDialog false`() = runTest {
-        stubSuccess()
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        viewModel.showPairingDialog()
-        viewModel.dismissPairingDialog()
-
-        assertFalse(viewModel.uiState.value.showPairingDialog)
-    }
-
-    @Test
-    fun `onPairingSuccess closes dialog and sets isPaired true`() = runTest {
-        stubSuccess(pairingStatus = unpairedStatus)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        // After successful pairing, status endpoint returns paired
-        coEvery { pairingRepository.getStatus() } returns Result.success(pairedStatus)
-
-        viewModel.showPairingDialog()
-        viewModel.onPairingSuccess()
-        advanceUntilIdle()
-
-        assertFalse(viewModel.uiState.value.showPairingDialog)
-        assertTrue(viewModel.uiState.value.isPaired)
-        assertEquals(R.string.pairing_success, viewModel.uiState.value.successResId)
-    }
-
-    @Test
-    fun `onPairingSuccess refreshes pairing status to get deviceModel`() = runTest {
-        stubSuccess(pairingStatus = unpairedStatus)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        // After pairing success, the status endpoint returns paired with device model
-        coEvery { pairingRepository.getStatus() } returns Result.success(pairedStatus)
-
-        viewModel.onPairingSuccess()
-        advanceUntilIdle()
-
-        assertEquals("Samsung Galaxy A14", viewModel.uiState.value.deviceModel)
-    }
-
-    // endregion
-
-    // region showUnpairDialog / dismissUnpairDialog / unpairDevice
-
-    @Test
-    fun `showUnpairDialog sets showUnpairDialog true`() = runTest {
-        stubSuccess()
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        viewModel.showUnpairDialog()
-
-        assertTrue(viewModel.uiState.value.showUnpairDialog)
-    }
-
-    @Test
-    fun `dismissUnpairDialog sets showUnpairDialog false`() = runTest {
-        stubSuccess()
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        viewModel.showUnpairDialog()
-        viewModel.dismissUnpairDialog()
-
-        assertFalse(viewModel.uiState.value.showUnpairDialog)
-    }
-
-    @Test
-    fun `unpairDevice calls repository unpair`() = runTest {
-        stubSuccess(pairingStatus = pairedStatus)
-        coEvery { pairingRepository.unpair() } returns Result.success(Unit)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        viewModel.unpairDevice()
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) { pairingRepository.unpair() }
-    }
-
-    @Test
-    fun `unpairDevice sets isUnpairing true during call`() = runTest {
-        stubSuccess(pairingStatus = pairedStatus)
-        coEvery { pairingRepository.unpair() } returns Result.success(Unit)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        viewModel.unpairDevice()
-
-        assertTrue(viewModel.uiState.value.isUnpairing)
-
-        advanceUntilIdle()
-        assertFalse(viewModel.uiState.value.isUnpairing)
-    }
-
-    @Test
-    fun `unpairDevice sets isPaired false and clears deviceModel on success`() = runTest {
-        stubSuccess(pairingStatus = pairedStatus)
-        coEvery { pairingRepository.unpair() } returns Result.success(Unit)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        assertTrue(viewModel.uiState.value.isPaired)
-        assertNotNull(viewModel.uiState.value.deviceModel)
-
-        viewModel.unpairDevice()
-        advanceUntilIdle()
-
-        assertFalse(viewModel.uiState.value.isPaired)
-        assertNull(viewModel.uiState.value.deviceModel)
-    }
-
-    @Test
-    fun `unpairDevice closes dialog and shows success on success`() = runTest {
-        stubSuccess(pairingStatus = pairedStatus)
-        coEvery { pairingRepository.unpair() } returns Result.success(Unit)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        viewModel.showUnpairDialog()
-        viewModel.unpairDevice()
-        advanceUntilIdle()
-
-        assertFalse(viewModel.uiState.value.showUnpairDialog)
-        assertEquals(R.string.unpair_success, viewModel.uiState.value.successResId)
-    }
-
-    @Test
-    fun `unpairDevice sets error on network failure`() = runTest {
-        stubSuccess(pairingStatus = pairedStatus)
-        coEvery { pairingRepository.unpair() } returns Result.failure(IOException("fail"))
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        viewModel.unpairDevice()
-        advanceUntilIdle()
-
-        assertEquals(R.string.error_network, viewModel.uiState.value.errorResId)
-        assertFalse(viewModel.uiState.value.isUnpairing)
-        assertFalse(viewModel.uiState.value.showUnpairDialog)
-    }
-
-    @Test
-    fun `unpairDevice sets error on server failure`() = runTest {
-        stubSuccess(pairingStatus = pairedStatus)
-        coEvery { pairingRepository.unpair() } returns Result.failure(
-            retrofit2.HttpException(
-                retrofit2.Response.error<Unit>(500, "Server Error".toResponseBody(null))
-            )
-        )
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        viewModel.unpairDevice()
-        advanceUntilIdle()
-
-        assertEquals(R.string.error_server, viewModel.uiState.value.errorResId)
-    }
-
-    @Test
-    fun `unpairDevice ignores duplicate calls while unpairing`() = runTest {
-        stubSuccess(pairingStatus = pairedStatus)
-        coEvery { pairingRepository.unpair() } returns Result.success(Unit)
-
-        val viewModel = createViewModel()
-        advanceUntilIdle()
-
-        viewModel.unpairDevice()
-        viewModel.unpairDevice() // Should be ignored
-        advanceUntilIdle()
-
-        coVerify(exactly = 1) { pairingRepository.unpair() }
-    }
-
-    // endregion
-
     // region logout
 
     @Test
@@ -1019,7 +718,7 @@ class SettingsViewModelTest {
         val viewModel = createViewModel()
         advanceUntilIdle()
 
-        // In unit tests, AppCompatDelegate returns empty locales → defaults to "en"
+        // In unit tests, AppCompatDelegate returns empty locales -> defaults to "en"
         assertEquals(DEFAULT_LANGUAGE, viewModel.uiState.value.currentLanguageTag)
     }
 

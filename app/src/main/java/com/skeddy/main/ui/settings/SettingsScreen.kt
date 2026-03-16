@@ -52,7 +52,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.skeddy.main.R
 import com.skeddy.main.fcm.SkeddyFirebaseService
-import com.skeddy.main.ui.pairing.PairingDialog
 import com.skeddy.main.util.InputValidation
 
 @Composable
@@ -64,15 +63,7 @@ fun SettingsScreen(
     val context = LocalContext.current
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        viewModel.refreshPairingStatus()
         viewModel.refreshNotificationChannelStatuses(context)
-    }
-
-    if (uiState.showPairingDialog) {
-        PairingDialog(
-            onDismiss = viewModel::dismissPairingDialog,
-            onSuccess = viewModel::onPairingSuccess,
-        )
     }
 
     SettingsContent(
@@ -81,10 +72,6 @@ fun SettingsScreen(
         onChangePasswordClick = viewModel::showChangePasswordDialog,
         onChangePasswordConfirm = viewModel::changePassword,
         onChangePasswordDismiss = viewModel::dismissChangePasswordDialog,
-        onPairDeviceClick = viewModel::showPairingDialog,
-        onUnpairDeviceClick = viewModel::showUnpairDialog,
-        onUnpairConfirm = viewModel::unpairDevice,
-        onUnpairDismiss = viewModel::dismissUnpairDialog,
         onLanguageClick = viewModel::showLanguageDialog,
         onLanguageSelected = viewModel::setLanguage,
         onLanguageDismiss = viewModel::dismissLanguageDialog,
@@ -112,10 +99,6 @@ internal fun SettingsContent(
     onChangePasswordClick: () -> Unit,
     onChangePasswordConfirm: (String, String) -> Unit = { _, _ -> },
     onChangePasswordDismiss: () -> Unit = {},
-    onPairDeviceClick: () -> Unit,
-    onUnpairDeviceClick: () -> Unit,
-    onUnpairConfirm: () -> Unit = {},
-    onUnpairDismiss: () -> Unit = {},
     onLanguageClick: () -> Unit,
     onLanguageSelected: (String) -> Unit = {},
     onLanguageDismiss: () -> Unit = {},
@@ -150,15 +133,6 @@ internal fun SettingsContent(
             )
             onDismissSuccess()
         }
-    }
-
-    // Unpair Confirmation Dialog
-    if (uiState.showUnpairDialog) {
-        UnpairConfirmationDialog(
-            isUnpairing = uiState.isUnpairing,
-            onConfirm = onUnpairConfirm,
-            onDismiss = onUnpairDismiss,
-        )
     }
 
     // Change Password Dialog
@@ -231,35 +205,6 @@ internal fun SettingsContent(
                             onClick = onChangePasswordClick,
                             modifier = Modifier.testTag("settings_item_change_password"),
                         )
-                    }
-                }
-
-                // Device Section
-                item {
-                    SettingsSection(
-                        title = stringResource(R.string.settings_device),
-                        modifier = Modifier.testTag("settings_section_device"),
-                    ) {
-                        if (uiState.isPaired) {
-                            if (uiState.deviceModel != null) {
-                                SettingsItem(
-                                    title = stringResource(R.string.search_device_label),
-                                    description = uiState.deviceModel,
-                                    modifier = Modifier.testTag("settings_item_device_model"),
-                                )
-                            }
-                            SettingsItem(
-                                title = stringResource(R.string.unpair_device),
-                                onClick = onUnpairDeviceClick,
-                                modifier = Modifier.testTag("settings_item_unpair"),
-                            )
-                        } else {
-                            SettingsItem(
-                                title = stringResource(R.string.pair_device),
-                                onClick = onPairDeviceClick,
-                                modifier = Modifier.testTag("settings_item_pair"),
-                            )
-                        }
                     }
                 }
 
@@ -534,69 +479,6 @@ private fun ChangePasswordDialog(
             }
         },
         modifier = Modifier.testTag("change_password_dialog"),
-    )
-}
-
-// endregion
-
-// region UnpairConfirmationDialog
-
-@Composable
-private fun UnpairConfirmationDialog(
-    isUnpairing: Boolean,
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = { if (!isUnpairing) onDismiss() },
-        title = {
-            Text(
-                text = stringResource(R.string.unpair_device),
-                modifier = Modifier.testTag("unpair_dialog_title"),
-            )
-        },
-        text = {
-            Column(modifier = Modifier.testTag("unpair_dialog_content")) {
-                Text(
-                    text = stringResource(R.string.unpair_confirm),
-                    modifier = Modifier.testTag("unpair_dialog_text"),
-                )
-                if (isUnpairing) {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    CircularProgressIndicator(
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .testTag("unpair_loading"),
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                enabled = !isUnpairing,
-                modifier = Modifier.testTag("unpair_confirm_button"),
-            ) {
-                Text(
-                    text = stringResource(R.string.unpair_device),
-                    color = if (!isUnpairing) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                    },
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                enabled = !isUnpairing,
-                modifier = Modifier.testTag("unpair_dismiss_button"),
-            ) {
-                Text(stringResource(R.string.cancel))
-            }
-        },
-        modifier = Modifier.testTag("unpair_dialog"),
     )
 }
 

@@ -147,12 +147,8 @@ class AuthFlowIntegrationTest {
 
     private val okJson = """{"ok":true}"""
 
-    private val pairingStatusJson = """
-        {"paired":false,"device_id":null}
-    """.trimIndent()
-
     private val searchStatusJson = """
-        {"is_active":false,"is_online":false,"last_ping_at":null}
+        {"is_active":false,"is_online":false,"last_ping_at":null,"paired":false}
     """.trimIndent()
 
     private val ridesJson = """
@@ -170,8 +166,6 @@ class AuthFlowIntegrationTest {
     // Responds to all standard dashboard API requests with valid JSON
     private fun defaultDashboardDispatch(request: RecordedRequest): MockResponse? {
         return when {
-            request.path?.contains("pairing/status") == true ->
-                MockResponse().setResponseCode(200).setBody(pairingStatusJson)
             request.path?.contains("search/status") == true ->
                 MockResponse().setResponseCode(200).setBody(searchStatusJson)
             request.path?.contains("rides/events") == true ->
@@ -300,9 +294,6 @@ class AuthFlowIntegrationTest {
 
                 // Protected endpoints: 401 for old token, 200 for new token
                 return when {
-                    request.path?.contains("pairing/status") == true ->
-                        if (authHeader == "Bearer old_access") MockResponse().setResponseCode(401)
-                        else MockResponse().setResponseCode(200).setBody(pairingStatusJson)
                     request.path?.contains("search/status") == true ->
                         if (authHeader == "Bearer old_access") MockResponse().setResponseCode(401)
                         else MockResponse().setResponseCode(200).setBody(searchStatusJson)
@@ -352,8 +343,6 @@ class AuthFlowIntegrationTest {
                             .setResponseCode(401)
                             .setBody("""{"detail":"Invalid refresh token"}""")
                     // All protected endpoints return 401
-                    request.path?.contains("pairing/status") == true ->
-                        MockResponse().setResponseCode(401)
                     request.path?.contains("search/status") == true ->
                         MockResponse().setResponseCode(401)
                     request.path?.contains("rides/events") == true ->

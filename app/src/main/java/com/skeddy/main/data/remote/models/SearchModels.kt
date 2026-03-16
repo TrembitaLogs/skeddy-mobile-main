@@ -9,6 +9,7 @@ data class SearchStatusResponse(
     @SerialName("is_online") val isOnline: Boolean,
     @SerialName("last_ping_at") val lastPingAt: String?,
     @SerialName("force_update") val forceUpdate: Boolean = false,
+    val paired: Boolean = false,
 )
 
 @Serializable

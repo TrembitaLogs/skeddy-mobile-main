@@ -2,11 +2,9 @@ package com.skeddy.main.ui.dashboard
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.skeddy.main.data.remote.models.PairingStatusResponse
 import com.skeddy.main.data.remote.models.RideEvent
 import com.skeddy.main.data.remote.models.SearchStatusResponse
 import com.skeddy.main.data.repository.AuthRepository
-import com.skeddy.main.data.repository.PairingRepository
 import com.skeddy.main.data.repository.RideRepository
 import com.skeddy.main.data.repository.SearchRepository
 import com.skeddy.main.util.ApiException
@@ -25,7 +23,6 @@ import javax.inject.Inject
 enum class SearchAction { START, STOP }
 
 data class DashboardUiState(
-    val pairingStatus: PairingStatusResponse? = null,
     val searchStatus: SearchStatusResponse? = null,
     val recentRides: List<RideEvent> = emptyList(),
     val isRefreshing: Boolean = false,
@@ -40,7 +37,6 @@ data class DashboardUiState(
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val searchRepository: SearchRepository,
-    private val pairingRepository: PairingRepository,
     private val rideRepository: RideRepository,
     private val authRepository: AuthRepository,
 ) : ViewModel() {
@@ -84,7 +80,7 @@ class DashboardViewModel @Inject constructor(
     fun toggleSearch() {
         val current = _uiState.value
         if (current.isSearchPending) return
-        if (current.pairingStatus?.paired != true) return
+        if (current.searchStatus?.paired != true) return
 
         val isCurrentlyActive = current.searchStatus?.isActive == true
         val action = if (isCurrentlyActive) SearchAction.STOP else SearchAction.START
@@ -114,21 +110,19 @@ class DashboardViewModel @Inject constructor(
         }
     }
 
-    // Fetches pairing status, search status, latest ride, and profile in parallel.
+    // Fetches search status, latest ride, and profile in parallel.
     // Each call is independent — a single failure does not cancel the others.
     private suspend fun fetchAll() {
         coroutineScope {
-            val pairingDeferred = async { pairingRepository.getStatus() }
             val searchDeferred = async { searchRepository.getStatus() }
             val rideDeferred = async { rideRepository.getEvents(limit = MAX_DASHBOARD_RIDES, offset = 0) }
             val profileDeferred = async { authRepository.getProfile() }
 
-            val pairingResult = pairingDeferred.await()
             val searchResult = searchDeferred.await()
             val rideResult = rideDeferred.await()
             val profileResult = profileDeferred.await()
 
-            val firstError = listOf(pairingResult, searchResult, rideResult, profileResult)
+            val firstError = listOf(searchResult, rideResult, profileResult)
                 .firstOrNull { it.isFailure }
                 ?.exceptionOrNull()
 
@@ -145,7 +139,6 @@ class DashboardViewModel @Inject constructor(
                 val profile = profileResult.getOrNull()
 
                 current.copy(
-                    pairingStatus = pairingResult.getOrNull() ?: current.pairingStatus,
                     searchStatus = newSearchStatus ?: current.searchStatus,
                     recentRides = rideResult.getOrNull()?.events ?: current.recentRides,
                     error = firstError?.message,

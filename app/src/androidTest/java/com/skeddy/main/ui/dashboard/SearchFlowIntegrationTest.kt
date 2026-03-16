@@ -125,10 +125,6 @@ class SearchFlowIntegrationTest {
 
     // region JSON response bodies
 
-    private val pairedJson = """
-        {"paired":true,"device_id":"dev-1","device_model":"Test Device"}
-    """.trimIndent()
-
     private val okJson = """{"ok":true}"""
 
     private val profileJson = """
@@ -140,7 +136,7 @@ class SearchFlowIntegrationTest {
     """.trimIndent()
 
     private fun searchStatusJson(isActive: Boolean, isOnline: Boolean): String = """
-        {"is_active":$isActive,"is_online":$isOnline,"last_ping_at":"2026-02-17T14:00:00Z"}
+        {"is_active":$isActive,"is_online":$isOnline,"last_ping_at":"2026-02-17T14:00:00Z","paired":true}
     """.trimIndent()
 
     // endregion
@@ -167,8 +163,6 @@ class SearchFlowIntegrationTest {
     ): Dispatcher = object : Dispatcher() {
         override fun dispatch(request: RecordedRequest): MockResponse {
             return when {
-                request.path?.contains("pairing/status") == true ->
-                    MockResponse().setResponseCode(200).setBody(pairedJson)
                 request.path?.contains("search/status") == true ->
                     MockResponse().setResponseCode(200)
                         .setBody(searchStatusJson(isActive, isOnline))
@@ -200,7 +194,7 @@ class SearchFlowIntegrationTest {
         mockWebServer.dispatcher = dashboardDispatcher(isActive = false, isOnline = true)
 
         composeTestRule.setContent {
-            DashboardScreen(onNavigateToPairing = {}, onNavigateToVerifyEmail = {})
+            DashboardScreen(onNavigateToVerifyEmail = {})
         }
 
         // Wait for dashboard to load with search stopped state
@@ -224,7 +218,7 @@ class SearchFlowIntegrationTest {
         mockWebServer.dispatcher = dashboardDispatcher(isActive = true, isOnline = true)
 
         composeTestRule.setContent {
-            DashboardScreen(onNavigateToPairing = {}, onNavigateToVerifyEmail = {})
+            DashboardScreen(onNavigateToVerifyEmail = {})
         }
 
         // Wait for dashboard to load with active+online search state
@@ -251,8 +245,6 @@ class SearchFlowIntegrationTest {
         mockWebServer.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 return when {
-                    request.path?.contains("pairing/status") == true ->
-                        MockResponse().setResponseCode(200).setBody(pairedJson)
                     request.path?.contains("search/start") == true -> {
                         searchStarted.set(true)
                         MockResponse().setResponseCode(200).setBody(okJson)
@@ -274,7 +266,7 @@ class SearchFlowIntegrationTest {
         }
 
         composeTestRule.setContent {
-            DashboardScreen(onNavigateToPairing = {}, onNavigateToVerifyEmail = {})
+            DashboardScreen(onNavigateToVerifyEmail = {})
         }
 
         // Wait for initial load — search stopped
@@ -304,7 +296,7 @@ class SearchFlowIntegrationTest {
         mockWebServer.dispatcher = dashboardDispatcher(isActive = true, isOnline = false)
 
         composeTestRule.setContent {
-            DashboardScreen(onNavigateToPairing = {}, onNavigateToVerifyEmail = {})
+            DashboardScreen(onNavigateToVerifyEmail = {})
         }
 
         // Wait for dashboard to load

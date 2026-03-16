@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,7 +28,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.skeddy.main.R
-import com.skeddy.main.data.remote.models.PairingStatusResponse
 import com.skeddy.main.data.remote.models.SearchStatusResponse
 import com.skeddy.main.ui.theme.SkeddyMainTheme
 import com.skeddy.main.ui.theme.StatusOffline
@@ -39,9 +37,7 @@ import com.skeddy.main.util.DateFormatter
 
 @Composable
 fun DeviceStatusCard(
-    pairingStatus: PairingStatusResponse?,
     searchStatus: SearchStatusResponse?,
-    onPairDevice: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -53,15 +49,15 @@ fun DeviceStatusCard(
             modifier = Modifier.padding(16.dp),
         ) {
             when {
-                pairingStatus?.paired != true -> NotPairedContent(onPairDevice)
-                searchStatus?.forceUpdate == true -> PairedContent(
+                searchStatus?.paired != true -> NotConnectedContent()
+                searchStatus.forceUpdate -> PairedContent(
                     statusColor = StatusPending,
                     statusText = stringResource(R.string.device_update_required),
                     secondaryText = stringResource(R.string.device_update_required_detail),
                     lastPingAt = searchStatus.lastPingAt,
                     testTag = "device_status_force_update",
                 )
-                searchStatus?.isOnline == true -> PairedContent(
+                searchStatus.isOnline -> PairedContent(
                     statusColor = StatusOnline,
                     statusText = stringResource(R.string.device_online),
                     lastPingAt = searchStatus.lastPingAt,
@@ -70,7 +66,7 @@ fun DeviceStatusCard(
                 else -> PairedContent(
                     statusColor = StatusOffline,
                     statusText = stringResource(R.string.device_offline),
-                    lastPingAt = searchStatus?.lastPingAt,
+                    lastPingAt = searchStatus.lastPingAt,
                     testTag = "device_status_offline",
                 )
             }
@@ -79,7 +75,7 @@ fun DeviceStatusCard(
 }
 
 @Composable
-private fun NotPairedContent(onPairDevice: () -> Unit) {
+private fun NotConnectedContent() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -87,17 +83,17 @@ private fun NotPairedContent(onPairDevice: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            text = stringResource(R.string.device_not_paired),
+            text = stringResource(R.string.device_not_connected),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(modifier = Modifier.height(12.dp))
-        Button(
-            onClick = onPairDevice,
-            modifier = Modifier.testTag("pair_device_button"),
-        ) {
-            Text(text = stringResource(R.string.pair_device))
-        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.device_setup_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("device_setup_hint"),
+        )
     }
 }
 
@@ -161,12 +157,10 @@ private fun StatusIndicator(color: Color) {
 
 @Preview(showBackground = true)
 @Composable
-private fun DeviceStatusCardNotPairedPreview() {
+private fun DeviceStatusCardNotConnectedPreview() {
     SkeddyMainTheme(dynamicColor = false) {
         DeviceStatusCard(
-            pairingStatus = PairingStatusResponse(paired = false, deviceId = null),
             searchStatus = null,
-            onPairDevice = {},
             modifier = Modifier.padding(16.dp),
         )
     }
@@ -177,13 +171,12 @@ private fun DeviceStatusCardNotPairedPreview() {
 private fun DeviceStatusCardOnlinePreview() {
     SkeddyMainTheme(dynamicColor = false) {
         DeviceStatusCard(
-            pairingStatus = PairingStatusResponse(paired = true, deviceId = "device_1"),
             searchStatus = SearchStatusResponse(
                 isActive = true,
                 isOnline = true,
                 lastPingAt = "2026-02-12T10:00:00Z",
+                paired = true,
             ),
-            onPairDevice = {},
             modifier = Modifier.padding(16.dp),
         )
     }
@@ -194,14 +187,13 @@ private fun DeviceStatusCardOnlinePreview() {
 private fun DeviceStatusCardForceUpdatePreview() {
     SkeddyMainTheme(dynamicColor = false) {
         DeviceStatusCard(
-            pairingStatus = PairingStatusResponse(paired = true, deviceId = "device_1"),
             searchStatus = SearchStatusResponse(
                 isActive = false,
                 isOnline = true,
                 lastPingAt = "2026-02-12T10:00:00Z",
                 forceUpdate = true,
+                paired = true,
             ),
-            onPairDevice = {},
             modifier = Modifier.padding(16.dp),
         )
     }
@@ -212,13 +204,12 @@ private fun DeviceStatusCardForceUpdatePreview() {
 private fun DeviceStatusCardOfflinePreview() {
     SkeddyMainTheme(dynamicColor = false) {
         DeviceStatusCard(
-            pairingStatus = PairingStatusResponse(paired = true, deviceId = "device_1"),
             searchStatus = SearchStatusResponse(
                 isActive = false,
                 isOnline = false,
                 lastPingAt = "2026-02-12T09:00:00Z",
+                paired = true,
             ),
-            onPairDevice = {},
             modifier = Modifier.padding(16.dp),
         )
     }

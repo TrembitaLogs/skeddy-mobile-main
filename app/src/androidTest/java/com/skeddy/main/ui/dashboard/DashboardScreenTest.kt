@@ -9,7 +9,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.skeddy.main.data.remote.models.PairingStatusResponse
 import com.skeddy.main.data.remote.models.RideData
 import com.skeddy.main.data.remote.models.RideEvent
 import com.skeddy.main.data.remote.models.SearchStatusResponse
@@ -26,13 +25,18 @@ class DashboardScreenTest {
 
     // region Helper data
 
-    private val pairedStatus = PairingStatusResponse(paired = true, deviceId = "device-1")
-    private val notPairedStatus = PairingStatusResponse(paired = false, deviceId = null)
-
-    private val searchActiveOnline = SearchStatusResponse(
+    private val pairedSearchStatus = SearchStatusResponse(
         isActive = true,
         isOnline = true,
         lastPingAt = "2026-02-12T14:00:00Z",
+        paired = true,
+    )
+
+    private val notPairedSearchStatus = SearchStatusResponse(
+        isActive = false,
+        isOnline = false,
+        lastPingAt = null,
+        paired = false,
     )
 
     private val sampleRide = RideEvent(
@@ -61,13 +65,11 @@ class DashboardScreenTest {
             DashboardContent(
                 snackbarHostState = snackbarHostState,
                 uiState = DashboardUiState(
-                    pairingStatus = pairedStatus,
-                    searchStatus = searchActiveOnline,
+                    searchStatus = pairedSearchStatus,
                     recentRides = listOf(sampleRide),
                 ),
                 onRefresh = {},
                 onToggleSearch = {},
-                onPairDevice = {},
                 onDismissError = {},
                 onNavigateToVerifyEmail = {},
                 onDismissEmailNotVerifiedDialog = {},
@@ -87,12 +89,10 @@ class DashboardScreenTest {
             DashboardContent(
                 snackbarHostState = snackbarHostState,
                 uiState = DashboardUiState(
-                    pairingStatus = pairedStatus,
-                    searchStatus = searchActiveOnline,
+                    searchStatus = pairedSearchStatus,
                 ),
                 onRefresh = {},
                 onToggleSearch = {},
-                onPairDevice = {},
                 onDismissError = {},
                 onNavigateToVerifyEmail = {},
                 onDismissEmailNotVerifiedDialog = {},
@@ -107,29 +107,23 @@ class DashboardScreenTest {
     // region Callback tests
 
     @Test
-    fun pairDeviceButton_callsOnPairDevice() {
-        var called = false
-
+    fun deviceStatusCard_showsSetupHint_whenNotPaired() {
         composeTestRule.setContent {
             val snackbarHostState = remember { SnackbarHostState() }
             DashboardContent(
                 snackbarHostState = snackbarHostState,
                 uiState = DashboardUiState(
-                    pairingStatus = notPairedStatus,
-                    searchStatus = null,
+                    searchStatus = notPairedSearchStatus,
                 ),
                 onRefresh = {},
                 onToggleSearch = {},
-                onPairDevice = { called = true },
                 onDismissError = {},
                 onNavigateToVerifyEmail = {},
                 onDismissEmailNotVerifiedDialog = {},
             )
         }
 
-        composeTestRule.onNodeWithTag("pair_device_button").performClick()
-
-        assertTrue(called)
+        composeTestRule.onNodeWithTag("device_setup_hint").assertIsDisplayed()
     }
 
     @Test
@@ -141,12 +135,10 @@ class DashboardScreenTest {
             DashboardContent(
                 snackbarHostState = snackbarHostState,
                 uiState = DashboardUiState(
-                    pairingStatus = pairedStatus,
-                    searchStatus = searchActiveOnline,
+                    searchStatus = pairedSearchStatus,
                 ),
                 onRefresh = {},
                 onToggleSearch = { called = true },
-                onPairDevice = {},
                 onDismissError = {},
                 onNavigateToVerifyEmail = {},
                 onDismissEmailNotVerifiedDialog = {},
@@ -173,7 +165,6 @@ class DashboardScreenTest {
                 uiState = DashboardUiState(error = errorMessage),
                 onRefresh = {},
                 onToggleSearch = {},
-                onPairDevice = {},
                 onDismissError = {},
                 onNavigateToVerifyEmail = {},
                 onDismissEmailNotVerifiedDialog = {},
@@ -195,7 +186,6 @@ class DashboardScreenTest {
                 uiState = DashboardUiState(error = "Some error"),
                 onRefresh = {},
                 onToggleSearch = {},
-                onPairDevice = {},
                 onDismissError = { dismissed = true },
                 onNavigateToVerifyEmail = {},
                 onDismissEmailNotVerifiedDialog = {},
@@ -217,7 +207,6 @@ class DashboardScreenTest {
                 uiState = DashboardUiState(error = null),
                 onRefresh = {},
                 onToggleSearch = {},
-                onPairDevice = {},
                 onDismissError = {},
                 onNavigateToVerifyEmail = {},
                 onDismissEmailNotVerifiedDialog = {},
