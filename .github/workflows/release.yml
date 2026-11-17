@@ -57,10 +57,11 @@ jobs:
             -PversionName=${{ steps.version.outputs.version_name }} \
             -PversionCode=${{ steps.version.outputs.version_code }}
 
-      - name: Upload APK to DigitalOcean Spaces
+      - name: Upload APK to Contabo Object Storage
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.DO_SPACES_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.DO_SPACES_SECRET_ACCESS_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.CONTABO_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CONTABO_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: usc1
         run: |
           APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
           if [ -z "$APK_PATH" ]; then
@@ -68,18 +69,18 @@ jobs:
             exit 1
           fi
           VERSION="${{ steps.version.outputs.version_name }}"
-          ENDPOINT="https://sfo3.digitaloceanspaces.com"
+          ENDPOINT="https://usc1.contabostorage.com"
           BUCKET="skeddy-main-releases"
 
           # Latest (short cache)
           aws s3 cp "$APK_PATH" "s3://${BUCKET}/main/skeddy-main-latest.apk" \
-            --endpoint-url "$ENDPOINT" --acl public-read \
+            --endpoint-url "$ENDPOINT" \
             --content-type "application/vnd.android.package-archive" \
             --cache-control "max-age=300, must-revalidate"
 
           # Versioned (long cache)
           aws s3 cp "$APK_PATH" "s3://${BUCKET}/main/skeddy-main-v${VERSION}.apk" \
-            --endpoint-url "$ENDPOINT" --acl public-read \
+            --endpoint-url "$ENDPOINT" \
             --content-type "application/vnd.android.package-archive" \
             --cache-control "max-age=86400"
 
